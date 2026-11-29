@@ -67,7 +67,7 @@ Tests: unauthenticated -> denied; tampered redirect -> denied; caller-spoofed en
 Screenshots: 3 real renders of the redirect->auth->return sequence (entry / auth page / return with query), produced in the permitted stub runtime; manifest records each asserted page path and query.
 
 === VERIFICATION (real run, raw output) ===
-Environment: Windows (bash), Python 3.13.14, pytest 9.2.0, fastapi 0.165.0, httpx 0.28.1, pyyaml 6.0.3, Playwright Chromium headless shell build 153. Date 2026-11-29. No database, no credentials.
+Environment: Windows (bash), Python 3.13.14, pytest 9.2.0, fastapi 0.165.0, httpx 0.28.1, pyyaml 6.0.3. Screenshot case additionally requires playwright (Python package) and a Chromium binary; the run used Playwright Chromium headless shell build 153, selected via CHROME_EXECUTABLE. Install with: pip install playwright && playwright install chromium. No database, no credentials, no real data. All 52 non-browser cases run without any browser; only the AC3 screenshot case needs Chromium.
 
 $ python -m pytest -q
 .................................................                        [100%]
