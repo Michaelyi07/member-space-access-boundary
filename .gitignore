@@ -1,0 +1,5 @@
+evidence/submit_*.py
+evidence/precheck_result*.json
+evidence/pytest_run.txt
+__pycache__/
+.pytest_cache/

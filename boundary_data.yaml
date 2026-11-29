@@ -1,0 +1,14 @@
+# Prerequisite data (fictional): one public event, one member-only event,
+# one demand. Referenced by entry ids in the matrix and the screenshot query.
+public_event:
+  id: evt-public-1
+  title: Public open house (fictional)
+  visibility: public
+member_event:
+  id: evt-secret-1
+  title: Members-only dinner (fictional)
+  visibility: members
+demand:
+  id: demand-1
+  title: Seeking a co-founder (fictional)
+  publisher_contact_visible_to: [verified]

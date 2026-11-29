@@ -1,0 +1,50 @@
+# Expected access-boundary matrix. Single source of truth for EXPECTATIONS.
+# 8 entry points x 3 identities = 24 cells. The implementation under test
+# (app/boundary.py) is written independently from this file; the parametrised
+# suite asserts the engine output equals each row, so a wrong rule turns a red.
+# All entries, pages and data are fictional; no real client or person appears.
+meta:
+  entry_count: 8
+  identity_count: 3
+  expected_cells: 24
+  identities: [guest, unverified, verified]
+
+pages:
+  home: pages/home/index
+  event_list: pages/event/list
+  public_event_detail: pages/event/detail
+  member_event_detail: pages/event/member-detail
+  demand_square: pages/demand/square
+  demand_detail: pages/demand/detail
+  member_directory: pages/member/directory
+  concierge_chat: pages/concierge/chat
+  auth: pages/auth/index
+  denied: pages/denied/index
+
+# outcome domain: visible | auth_redirect | denied
+# contact_visible only meaningful for demand_detail (publisher contact).
+rows:
+  - {entry: home,                identity: guest,      outcome: visible,       expect_path: pages/home/index,          api_status: 200, contact_visible: false}
+  - {entry: home,                identity: unverified, outcome: visible,       expect_path: pages/home/index,          api_status: 200, contact_visible: false}
+  - {entry: home,                identity: verified,   outcome: visible,       expect_path: pages/home/index,          api_status: 200, contact_visible: false}
+  - {entry: event_list,          identity: guest,      outcome: visible,       expect_path: pages/event/list,          api_status: 200, contact_visible: false}
+  - {entry: event_list,          identity: unverified, outcome: visible,       expect_path: pages/event/list,          api_status: 200, contact_visible: false}
+  - {entry: event_list,          identity: verified,   outcome: visible,       expect_path: pages/event/list,          api_status: 200, contact_visible: false}
+  - {entry: public_event_detail, identity: guest,      outcome: visible,       expect_path: pages/event/detail,        api_status: 200, contact_visible: false}
+  - {entry: public_event_detail, identity: unverified, outcome: visible,       expect_path: pages/event/detail,        api_status: 200, contact_visible: false}
+  - {entry: public_event_detail, identity: verified,   outcome: visible,       expect_path: pages/event/detail,        api_status: 200, contact_visible: false}
+  - {entry: demand_square,       identity: guest,      outcome: visible,       expect_path: pages/demand/square,       api_status: 200, contact_visible: false}
+  - {entry: demand_square,       identity: unverified, outcome: visible,       expect_path: pages/demand/square,       api_status: 200, contact_visible: false}
+  - {entry: demand_square,       identity: verified,   outcome: visible,       expect_path: pages/demand/square,       api_status: 200, contact_visible: false}
+  - {entry: demand_detail,       identity: guest,      outcome: visible,       expect_path: pages/demand/detail,       api_status: 200, contact_visible: false}
+  - {entry: demand_detail,       identity: unverified, outcome: visible,       expect_path: pages/demand/detail,       api_status: 200, contact_visible: false}
+  - {entry: demand_detail,       identity: verified,   outcome: visible,       expect_path: pages/demand/detail,       api_status: 200, contact_visible: true}
+  - {entry: member_event_detail, identity: guest,      outcome: auth_redirect, expect_path: pages/auth/index,         api_status: 401, contact_visible: false}
+  - {entry: member_event_detail, identity: unverified, outcome: auth_redirect, expect_path: pages/auth/index,         api_status: 403, contact_visible: false}
+  - {entry: member_event_detail, identity: verified,   outcome: visible,       expect_path: pages/event/member-detail, api_status: 200, contact_visible: false}
+  - {entry: member_directory,    identity: guest,      outcome: auth_redirect, expect_path: pages/auth/index,         api_status: 401, contact_visible: false}
+  - {entry: member_directory,    identity: unverified, outcome: denied,        expect_path: pages/denied/index,       api_status: 403, contact_visible: false}
+  - {entry: member_directory,    identity: verified,   outcome: visible,       expect_path: pages/member/directory,    api_status: 200, contact_visible: false}
+  - {entry: concierge_chat,      identity: guest,      outcome: auth_redirect, expect_path: pages/auth/index,         api_status: 401, contact_visible: false}
+  - {entry: concierge_chat,      identity: unverified, outcome: auth_redirect, expect_path: pages/auth/index,         api_status: 403, contact_visible: false}
+  - {entry: concierge_chat,      identity: verified,   outcome: visible,       expect_path: pages/concierge/chat,      api_status: 200, contact_visible: false}
