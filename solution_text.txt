@@ -8,7 +8,7 @@ app/api.py — S3-MINI/S2-IAM FastAPI interface stub returning real HTTP statuse
 tests/test_access_matrix.py — 24 parametrised cells + completeness gate + differential controls
 tests/test_api_boundary.py — restricted 401/403 vs empty-200; contact visibility
 tests/test_auth_return.py — redirect/return fail-closed + real Chromium screenshots
-evidence/shots/01_restricted_entry.png, 02_auth_page.png, 03_return_to_original.png + manifest.json
+evidence/shots/01_restricted_entry.png, evidence/shots/02_auth_page.png, evidence/shots/03_return_to_original.png, evidence/shots/manifest.json
 verification_log.md — real commands/raw outputs; README.md — run steps and integration points
 tools/mp_bridge.js — real-device automator bridge stub (documented swap point)
 
