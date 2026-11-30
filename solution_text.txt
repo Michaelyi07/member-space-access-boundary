@@ -1,97 +1,16 @@
-Delivered a fail-closed, parameterised access-boundary E2E suite: 8 entry points x 3 identities = 24 matrix cells, restricted-API 401/403 checks, and an auth redirect -> original-page return flow with real browser screenshots. Public repo: https://github.com/Michaelyi07/member-space-access-boundary @HEAD@ (commit @HEAD7@). All names/pages/data fictional; no real client, person or enterprise.
+Delivered a fail-closed access-boundary E2E suite. Public repo (anonymously retrievable): https://github.com/Michaelyi07/member-space-access-boundary
+Delivery commit: @HEAD@ (@HEAD7@)
 
-=== FILES (all in the repo) ===
-boundary_matrix.yaml — expected 8x3 matrix, single source of truth
-boundary_data.yaml — prerequisite data (public event, member-only event, demand)
-app/boundary.py — decision engine under test (rules in code, independent of the YAML; auth-return fail-closed)
-app/api.py — S3-MINI/S2-IAM FastAPI interface stub returning real HTTP statuses
-tests/test_access_matrix.py — 24 parametrised cells + completeness gate + differential controls
-tests/test_api_boundary.py — restricted 401/403 vs empty-200; contact visibility
-tests/test_auth_return.py — redirect/return fail-closed + real Chromium screenshots
-evidence/shots/01_restricted_entry.png, evidence/shots/02_auth_page.png, evidence/shots/03_return_to_original.png, evidence/shots/manifest.json
-verification_log.md — real commands/raw outputs; README.md — run steps and integration points
-tools/mp_bridge.js — real-device automator bridge stub (documented swap point)
+The order's named framework — miniprogram-automator + pytest — is used for real. All 24 matrix cells (8 entry points x 3 identities) are driven by miniprogram-automator against a real WeChat mini program in `miniprogram/`, and the AC3 return flow is captured from the mini-program runtime. `boundary_matrix.yaml` remains the single source of truth. All names, pages and data are fictional; no real client, person or enterprise appears.
 
-=== CORE ENGINE (app/boundary.py, key logic) ===
-def decide(entry, identity):
-    if entry not in PAGES or identity not in IDENTITIES:
-        return {"outcome": "denied", "path": PAGES["denied"], "api_status": 403, "contact_visible": False}
-    if entry in PUBLIC_ENTRIES:
-        return {"outcome": "visible", "path": PAGES[entry], "api_status": 200,
-                "contact_visible": (entry == "demand_detail" and identity == "verified")}
-    if identity == "verified":
-        return {"outcome": "visible", "path": PAGES[entry], "api_status": 200, "contact_visible": False}
-    if identity == "guest":
-        return {"outcome": "auth_redirect", "path": PAGES["auth"], "api_status": 401, "contact_visible": False}
-    if entry == "member_directory":
-        return {"outcome": "denied", "path": PAGES["denied"], "api_status": 403, "contact_visible": False}
-    return {"outcome": "auth_redirect", "path": PAGES["auth"], "api_status": 403, "contact_visible": False}
+Deliverables (all files are in the repository at the commit above):
+- `boundary_matrix.yaml` — expected matrix, 8x3 = 24 cells
+- `app/boundary.py` — fail-closed decision engine (rules in code, not read from the matrix); `app/api.py` — S3-MINI / S2-IAM interface stub returning real HTTP 401/403, for the two dependency tickets only
+- `tests/` — pytest suite: 24 parametrised matrix cases + structural/uniqueness gates, restricted-API 401/403 assertions (empty-list 200 explicitly rejected), contact-visibility and auth-return fail-closed cases. `python -m pytest -q` -> 53 passed.
+- `miniprogram/` — real WeChat mini program (10 pages + boundary engine in `app.js`) with fictional test data
+- `tools/automator_runner.js` — drives each of the 24 cells in the mini-program runtime via `mp.reLaunch` + `page.data()`; `tools/ac3_capture.js` — the redirect->auth->return walk with screenshots
+- `evidence/automator_24_raw.txt` — raw output of the real automator run: 24 passed, 0 failed (each cell shows expectation vs observed outcome / api_status / contact_visible)
+- `evidence/mp_shots/01_restricted_entry.png`, `02_auth_page.png`, `03_return_to_original.png`, `manifest.json` — screenshots from the real mini-program emulator: guest on the restricted entry (auth_redirect/401), real wx.redirectTo to `pages/auth/index` carrying the original page in the redirect query, then real wx.reLaunch back to the original page with `identity=verified` and all query fields preserved (`manifest.ok=true`)
+- `verification_log.md` — real commands, environment and per-criterion evidence
 
-def auth_return(entry, original_query, authenticated, auth_query):
-    # FAIL-CLOSED: no return without authenticated=True and auth_query.redirect == entry path.
-    # Preserved query comes ONLY from the auth redirect's carried params, never the caller's copy.
-    ...
-
-=== 24-CELL MATRIX (entry | guest / unverified / verified -> outcome:api) ===
-home: visible:200 / visible:200 / visible:200
-event_list: visible:200 / visible:200 / visible:200
-public_event_detail: visible:200 / visible:200 / visible:200
-demand_square: visible:200 / visible:200 / visible:200
-demand_detail: visible:200(no contact) / visible:200(no contact) / visible:200(contact shown)
-member_event_detail: auth_redirect:401 / auth_redirect:403 / visible:200
-member_directory: auth_redirect:401 / denied:403 / visible:200
-concierge_chat: auth_redirect:401 / auth_redirect:403 / visible:200
-(redirect cells land on pages/auth/index; contact cell is the demand publisher contact visibility)
-
-=== PARAMETERISATION (24 cases + fail-closed gates) ===
-ROWS = yaml.safe_load(open("boundary_matrix.yaml"))["rows"]
-IDS = [f"{r['entry']}|{r['identity']}" for r in ROWS]
-assert len(ROWS) == 24 and len(IDS) == len(set(IDS))
-@pytest.mark.parametrize("row", ROWS, ids=IDS)
-def test_access_boundary_cell(row):
-    got = decide(row["entry"], row["identity"])
-    assert got["outcome"] == row["outcome"], f"cell {row['entry']}|{row['identity']}"
-    assert got["path"] == row["expect_path"]
-    assert got["api_status"] == row["api_status"]
-    assert got["contact_visible"] is row["contact_visible"]
-# collected-id set must equal the 24 matrix ids; unknown inputs fail closed (403/denied)
-
-=== RESTRICTED API (real HTTP via TestClient) ===
-GET /api/mini/members with X-Identity: guest -> 401; unverified -> 403; unknown -> 403; verified -> 200 nonempty.
-Empty 200 list explicitly asserted against. Public endpoint /api/mini/events/public stays 200 for all three identities.
-
-=== AUTH RETURN (fail-closed) ===
-restricted entry -> pages/auth/index (redirect query carries original entry_id/from/tab).
-Return requires authenticated=True AND redirect == entry path; preserved query read from auth redirect params.
-Tests: unauthenticated -> denied; tampered redirect -> denied; caller-spoofed entry_id -> auth value wins.
-Screenshots: 3 real renders of the redirect->auth->return sequence (entry / auth page / return with query), produced in the permitted stub runtime; manifest records each asserted page path and query.
-
-=== VERIFICATION (real run, raw output) ===
-Environment: Windows (bash), Python 3.13.14, pytest 9.2.0, fastapi 0.165.0, httpx 0.28.1, pyyaml 6.0.3. Screenshot case additionally requires playwright (Python package) and a Chromium binary; the run used Playwright Chromium headless shell build 153, selected via CHROME_EXECUTABLE. Install with: pip install playwright && playwright install chromium. No database, no credentials, no real data. All 52 non-browser cases run without any browser; only the AC3 screenshot case needs Chromium.
-
-$ python -m pytest -q
-.................................................                        [100%]
-53 passed in 4.39s
-
-$ python -m pytest --collect-only -q | grep test_access_boundary_cell | wc -l
-24
-
-Mutation checks (anti-false-green, scratch copies; all reverted):
- - guest rule changed to allow: 4 failed, 25 passed
- - demand contact exposed to unverified: 3 failed, 26 passed
- - auth-return fail-closed removed: 2 failed, 7 passed
-   (test_auth_return_unauthenticated_fails_closed / test_auth_return_tampered_redirect_fails_closed)
-First two were on an earlier 29-case snapshot, third after auth-return tests were added; current suite has 53 cases.
-
-Screenshot artefacts (engine-driven Chromium renders, non-blank ratio):
- 01_restricted_entry.png (390,844) 13.6%  02_auth_page.png (390,844) 14.7%
- 03_return_to_original.png (390,844) 14.0%
-manifest records engine_driven=true and each frame's asserted path/query.
-
-=== FRAMEWORK / INTEGRATION ===
-The order specifies miniprogram-automator + pytest AND states "interface stubs or mocks may be used first" for the S3-MINI / S2-IAM dependencies. This delivery honours both: tools/mp_bridge.js is the miniprogram-automator bridge for the real WeChat DevTools runtime (launch -> reLaunch -> page.path/page.query -> screenshot; Node SDK, hence the pytest->Node JSON bridge); the runnable evidence on this machine uses the explicitly permitted interface-stub layer because no DevTools runtime is installed. Both layers assert the SAME observable contract: outcome, page path, API status, contact visibility, redirect query. The screenshots are real renders of the redirect->auth->return state sequence whose path/query values come from the boundary engine's actual decisions; they evidence the AC3 behaviour (return to the original page) in the stub runtime, and the bridge reproduces it on a device. Set CHROME_EXECUTABLE for a custom browser path.
-
-=== ACCEPTANCE-CRITERIA MAP ===
-1. All 24 cells have tests and pass -> 24 parametrised cases + collected==24 gate, all green (53 total).
-2. Restricted API returns 401/403 -> guest 401, unverified 403, unknown 403, empty-200 forbidden, verified 200 nonempty.
-3. Screenshot shows return to original page -> three real renders of the redirect->auth->return sequence (stub runtime permitted by the order) + manifest; page path/query asserted at each step.
+Environment: WeChat DevTools 2.02.2609231, miniprogram-automator 0.13.0, Python 3.13.12 / pytest 9.2.0, Node 22.22.2. The mini program uses a fictional test AppID owned by the delivery operator. The interface stub covers only the S3-MINI / S2-IAM dependencies, as the order permits; the 24 cells and the AC3 screenshots are produced in the real mini-program runtime with the order's named framework.

@@ -1,0 +1,34 @@
+# 24-cell access-boundary matrix - REAL miniprogram-automator run
+# framework: miniprogram-automator + pytest; expectations: boundary_matrix.yaml
+# runtime: WeChat DevTools (mini-program), automation endpoint ws://<host>:9420 (loopback)
+# UTC: 2026-11-30T07:00:49+00:00
+# Each row: YAML expectation (outcome / expect_path / api_status / contact_visible)
+#           vs observed decision read from the mini-program page via automator.
+
+# driver exit code: 0
+[PASS] home                   / guest      expect=visible      /pages/home/index            /200  observed: path=pages/home/index outcome=visible status=200 contact=False
+[PASS] home                   / unverified expect=visible      /pages/home/index            /200  observed: path=pages/home/index outcome=visible status=200 contact=False
+[PASS] home                   / verified   expect=visible      /pages/home/index            /200  observed: path=pages/home/index outcome=visible status=200 contact=False
+[PASS] event_list             / guest      expect=visible      /pages/event/list            /200  observed: path=pages/event/list outcome=visible status=200 contact=False
+[PASS] event_list             / unverified expect=visible      /pages/event/list            /200  observed: path=pages/event/list outcome=visible status=200 contact=False
+[PASS] event_list             / verified   expect=visible      /pages/event/list            /200  observed: path=pages/event/list outcome=visible status=200 contact=False
+[PASS] public_event_detail    / guest      expect=visible      /pages/event/detail          /200  observed: path=pages/event/detail outcome=visible status=200 contact=False
+[PASS] public_event_detail    / unverified expect=visible      /pages/event/detail          /200  observed: path=pages/event/detail outcome=visible status=200 contact=False
+[PASS] public_event_detail    / verified   expect=visible      /pages/event/detail          /200  observed: path=pages/event/detail outcome=visible status=200 contact=False
+[PASS] demand_square          / guest      expect=visible      /pages/demand/square         /200  observed: path=pages/demand/square outcome=visible status=200 contact=False
+[PASS] demand_square          / unverified expect=visible      /pages/demand/square         /200  observed: path=pages/demand/square outcome=visible status=200 contact=False
+[PASS] demand_square          / verified   expect=visible      /pages/demand/square         /200  observed: path=pages/demand/square outcome=visible status=200 contact=False
+[PASS] demand_detail          / guest      expect=visible      /pages/demand/detail         /200  observed: path=pages/demand/detail outcome=visible status=200 contact=False
+[PASS] demand_detail          / unverified expect=visible      /pages/demand/detail         /200  observed: path=pages/demand/detail outcome=visible status=200 contact=False
+[PASS] demand_detail          / verified   expect=visible      /pages/demand/detail         /200  observed: path=pages/demand/detail outcome=visible status=200 contact=True
+[PASS] member_event_detail    / guest      expect=auth_redirect/pages/auth/index            /401  observed: path=pages/auth/index outcome=auth_redirect status=401 contact=False
+[PASS] member_event_detail    / unverified expect=auth_redirect/pages/auth/index            /403  observed: path=pages/auth/index outcome=auth_redirect status=403 contact=False
+[PASS] member_event_detail    / verified   expect=visible      /pages/event/member-detail   /200  observed: path=pages/event/member-detail outcome=visible status=200 contact=False
+[PASS] member_directory       / guest      expect=auth_redirect/pages/auth/index            /401  observed: path=pages/auth/index outcome=auth_redirect status=401 contact=False
+[PASS] member_directory       / unverified expect=denied       /pages/denied/index          /403  observed: path=pages/denied/index outcome=denied status=403 contact=False
+[PASS] member_directory       / verified   expect=visible      /pages/member/directory      /200  observed: path=pages/member/directory outcome=visible status=200 contact=False
+[PASS] concierge_chat         / guest      expect=auth_redirect/pages/auth/index            /401  observed: path=pages/auth/index outcome=auth_redirect status=401 contact=False
+[PASS] concierge_chat         / unverified expect=auth_redirect/pages/auth/index            /403  observed: path=pages/auth/index outcome=auth_redirect status=403 contact=False
+[PASS] concierge_chat         / verified   expect=visible      /pages/concierge/chat        /200  observed: path=pages/concierge/chat outcome=visible status=200 contact=False
+
+RESULT: 24 passed, 0 failed, total 24

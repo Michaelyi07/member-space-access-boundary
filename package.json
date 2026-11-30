@@ -1,0 +1,26 @@
+{
+  "name": "2792_access_boundary",
+  "version": "1.0.0",
+  "description": "Access-boundary E2E suite: 24-cell YAML matrix driven by miniprogram-automator against a real WeChat mini program; pytest cases + real mini-program screenshots.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Michaelyi07/member-space-access-boundary.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Michaelyi07/member-space-access-boundary/issues"
+  },
+  "homepage": "https://github.com/Michaelyi07/member-space-access-boundary#readme",
+  "dependencies": {
+    "miniprogram-automator": "^0.13.0"
+  }
+}

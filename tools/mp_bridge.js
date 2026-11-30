@@ -1,17 +1,15 @@
 /*
- * Real-device bridge stub for miniprogram-automator (Node SDK).
+ * Legacy single-row automator bridge (Node SDK) - RETAINED FOR REFERENCE.
  *
- * Swap point: on a machine with WeChat DevTools (CLI/HTTP service port enabled),
- * replace the local stub page stack in tests/test_auth_return.py with a call to
- * this bridge. pytest passes one matrix row as JSON on argv; the bridge returns
- * one JSON line on stdout with the observed page path / query / api status.
+ * Superseded in this rework by tools/automator_runner.js (24-cell driver) and
+ * tools/ac3_capture.js (AC3 walk), which drive the real mini program in
+ * miniprogram/ via miniprogram-automator. Those two scripts produced the
+ * committed evidence in evidence/automator_24_raw.txt and evidence/mp_shots/.
  *
- * Setup: npm i miniprogram-automator
- *        enable DevTools: Settings -> Security -> CLI/HTTP service port
- *
- * This file is a documented integration stub; the runnable evidence in this
- * bundle uses the Python FastAPI + Playwright interface-stub layer instead,
- * which the order explicitly permits.
+ * This file remains as a minimal single-row example: it launches WeChat DevTools
+ * with automator.launch(), reLaunch()s one page, and prints one JSON line.
+ * Setup: npm i miniprogram-automator; DevTools -> Settings -> Security ->
+ * enable the CLI/HTTP service port.
  */
 const automator = require('miniprogram-automator');
 const row = JSON.parse(process.argv[2]);

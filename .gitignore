@@ -1,5 +1,10 @@
 evidence/submit_*.py
 evidence/precheck_result*.json
 evidence/pytest_run.txt
+node_modules/
 __pycache__/
 .pytest_cache/
+# NOTE: evidence/automator_24_raw.txt and evidence/mp_shots/ are DELIVERY
+# EVIDENCE (AC1/AC3) and MUST stay git-tracked — do not ignore them.
+
+project.private.config.json

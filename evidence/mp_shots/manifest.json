@@ -1,0 +1,53 @@
+{
+  "environment": "WeChat DevTools 2.02.2609231 (mini-program runtime), miniprogram-automator 0.13.0",
+  "frames": [
+    {
+      "file": "evidence/mp_shots/01_restricted_entry.png",
+      "path": "pages/event/member-detail",
+      "query": {
+        "identity": "guest",
+        "entry_id": "evt-secret-1",
+        "from": "event_card",
+        "tab": "detail"
+      },
+      "note": "Guest reaches restricted entry; boundary decision=auth_redirect/401",
+      "bytes": 12662
+    },
+    {
+      "file": "evidence/mp_shots/02_auth_page.png",
+      "path": "pages/auth/index",
+      "query": {
+        "redirect": "pages%2Fevent%2Fmember-detail",
+        "identity": "guest",
+        "from_auth": "true",
+        "entry_id": "evt-secret-1",
+        "from": "event_card",
+        "tab": "detail"
+      },
+      "note": "Real wx.redirectTo landed on pages/auth/index; redirect query carries original entry",
+      "bytes": 12016
+    },
+    {
+      "file": "evidence/mp_shots/03_return_to_original.png",
+      "path": "pages/event/member-detail",
+      "query": {
+        "identity": "verified",
+        "from_auth": "true",
+        "entry_id": "evt-secret-1",
+        "from": "event_card",
+        "tab": "detail"
+      },
+      "note": "After authentication, returned to original page with query preserved",
+      "bytes": 11200
+    }
+  ],
+  "ok": true,
+  "return_path": "pages/event/member-detail",
+  "return_query": {
+    "identity": "verified",
+    "from_auth": "true",
+    "entry_id": "evt-secret-1",
+    "from": "event_card",
+    "tab": "detail"
+  }
+}

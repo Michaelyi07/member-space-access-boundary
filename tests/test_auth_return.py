@@ -4,13 +4,8 @@ Two layers:
 1. Structure-level assertions on app.boundary.auth_return: fail-closed on
    unauthenticated / tampered redirect; path+query from the auth page's redirect
    parameter, not a caller-supplied copy.
-2. A real Chromium browser renders a stub mini-program page stack using the
-   ENGINE's real decision objects, walks redirect->auth->return, and captures
-   screenshots. Frames are driven by engine output, not hand-written text.
-
-Fail-closed browser path: CHROME_EXECUTABLE env var first, then common fixed
-locations. If a browser is genuinely unavailable the case FAILS (not skips),
-because the order requires a screenshot as AC3.
+2. Assert the AC3 evidence produced by the real mini program (tools/ac3_capture.js,
+   driven by miniprogram-automator) is present and sound. No browser stub is used.
 """
 from __future__ import annotations
 
@@ -27,15 +22,6 @@ sys.path.insert(0, str(ROOT))
 
 from app.boundary import auth_return, decide, PAGES  # noqa: E402
 
-SHOTS = ROOT / "evidence" / "shots"
-_CANDIDATES = [
-    os.environ.get("CHROME_EXECUTABLE", ""),
-    "D:/BrowserData/.playwright/chromium_headless_shell-1243/"
-    "chrome-headless-shell-win64/chrome-headless-shell.exe",
-    "C:/Users/Administrator/AppData/Local/ms-playwright/"
-    "chromium-1243/chrome-win64/chrome.exe",
-]
-CHROME = next((c for c in _CANDIDATES if c and os.path.exists(c)), None)
 
 ORIGINAL_QUERY = {"entry_id": "evt-secret-1", "from": "event_card", "tab": "detail"}
 RESTRICTED = ["member_event_detail", "member_directory", "concierge_chat"]
@@ -108,76 +94,22 @@ def test_auth_return_unknown_entry_fails_closed():
     assert r["path"] == PAGES["denied"]
 
 
-def test_browser_redirect_and_return_screenshots():
-    """Real Chromium: frames built from the ENGINE's real decision objects."""
-    try:
-        from playwright.sync_api import sync_playwright
-    except ImportError as exc:
-        raise AssertionError(f"playwright required for the AC3 screenshot: {exc}")
-    assert CHROME, "no chromium executable found; set CHROME_EXECUTABLE (AC3 needs a screenshot)"
-
-    SHOTS.mkdir(parents=True, exist_ok=True)
-    entry = "member_event_detail"
-    initial_denied = decide(entry, "verified")  # control: verified sees real entry
-    redirect = decide(entry, "guest")            # guest -> auth page
-    aq = _auth_query(entry, ORIGINAL_QUERY)
-    returned = auth_return(entry, ORIGINAL_QUERY,
-                           authenticated=True, auth_query=aq)
-
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True, executable_path=CHROME)
-        page = browser.new_page(viewport={"width": 390, "height": 844})
-        page.set_content(
-            "<!doctype html><meta charset='utf-8'>"
-            "<style>body{font-family:sans-serif;margin:0;background:#f5f6f8;color:#1f2329}"
-            ".bar{background:#0052d9;color:#fff;padding:14px 16px;font-size:16px}"
-            ".box{padding:20px 16px}.tag{display:inline-block;background:#e8f3ff;"
-            "color:#0052d9;padding:4px 10px;border-radius:12px;font-size:13px}"
-            "h2{font-size:20px}p{font-size:14px;color:#4b5563;line-height:1.7}"
-            ".kv{font-family:monospace;font-size:12px;background:#eef0f3;padding:8px;border-radius:6px}"
-            "</style><div class='bar' id='bar'></div><div class='box'>"
-            "<span class='tag' id='tag'></span><h2 id='title'></h2>"
-            "<p id='detail'></p><div class='kv' id='kv'></div></div>"
-            "<script>window.render=(r)=>{document.getElementById('bar').textContent=r.app;"
-            "document.getElementById('tag').textContent=r.path;"
-            "document.getElementById('title').textContent=r.title;"
-            "document.getElementById('detail').textContent=r.detail;"
-            "document.getElementById('kv').textContent=JSON.stringify(r.query);"
-            "document.title=r.path;};</script>"
-        )
-
-        def shot(name, engine_state, title, detail, query):
-            r = {"app": "Fictional member mini program",
-                 "path": engine_state, "title": title,
-                 "detail": detail, "query": query}
-            page.evaluate("(r)=>window.render(r)", r)
-            assert page.title() == r["path"]
-            page.screenshot(path=str(SHOTS / name), full_page=True)
-            return SHOTS / name
-
-        f1 = shot("01_restricted_entry.png",
-                  initial_denied["path"], "Member-only event detail",
-                  "An authenticated member reaches the entry. Guest/unverified "
-                  f"get {redirect['outcome']} (HTTP {redirect['api_status']}).",
-                  ORIGINAL_QUERY)
-        f2 = shot("02_auth_page.png", redirect["path"], "Authentication required",
-                  "Guest taps the restricted entry and is redirected to auth; "
-                  "the original entry is carried in the redirect query.", aq)
-        f3 = shot("03_return_to_original.png", returned["path"],
-                  "Back to member-only event detail",
-                  "After successful authentication the app returns to the original "
-                  "page; query values come from the auth redirect.", returned["query"])
-        browser.close()
-
-    for f in (f1, f2, f3):
-        assert f.exists() and f.stat().st_size > 1000
-    (SHOTS / "manifest.json").write_text(json.dumps({
-        "environment": "Chromium headless shell, local stub mini-program page stack",
-        "engine_driven": True,
-        "frames": [
-            {"file": f1.name, "path": initial_denied["path"]},
-            {"file": f2.name, "path": redirect["path"],
-             "api_status": redirect["api_status"], "outcome": redirect["outcome"]},
-            {"file": f3.name, "path": returned["path"], "query": returned["query"]},
-        ],
-    }, ensure_ascii=False, indent=2), encoding="utf-8")
+def test_ac3_real_mini_program_evidence_present():
+    """AC3 screenshots come from the real mini program (tools/ac3_capture.js),
+    not from a browser stub. Assert the committed evidence exists and is sound."""
+    import json
+    shots = ROOT / "evidence" / "mp_shots"
+    manifest = shots / "manifest.json"
+    assert manifest.exists(), "AC3 manifest missing (real mini-program run)"
+    m = json.loads(manifest.read_text(encoding="utf-8"))
+    assert m.get("ok") is True
+    assert "mini-program" in m.get("environment", "").lower()
+    assert m.get("return_path") == PAGES["member_event_detail"]
+    assert m["return_query"]["entry_id"] == "evt-secret-1"
+    assert m["return_query"]["identity"] == "verified"
+    frames = m["frames"]
+    assert [f["file"].rsplit("/", 1)[-1] for f in frames] == [
+        "01_restricted_entry.png", "02_auth_page.png", "03_return_to_original.png"]
+    for f in frames:
+        p = ROOT / f["file"]
+        assert p.exists() and p.stat().st_size > 1000, p

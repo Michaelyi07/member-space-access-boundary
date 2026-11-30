@@ -1,0 +1,21 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/event/list",
+    "pages/event/detail",
+    "pages/event/member-detail",
+    "pages/demand/square",
+    "pages/demand/detail",
+    "pages/member/directory",
+    "pages/concierge/chat",
+    "pages/auth/index",
+    "pages/denied/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "Fictional member portal",
+    "navigationBarBackgroundColor": "#0052d9",
+    "navigationBarTextStyle": "white"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

@@ -1,0 +1,9 @@
+<view class="box">
+  <view class="tag">{{path}}</view><view>{{title}}</view>
+  <view class="kv">identity={{identity}}
+outcome={{decision.outcome}}
+api_status={{decision.api_status}}
+contact_visible={{decision.contact_visible}}</view>
+  <view class="btn" wx:if="{{path==='pages/auth/index'}}" bindtap="onAuthTap">Complete authentication</view>
+  <view class="btn" wx:if="{{decision.outcome==='auth_redirect'||decision.outcome==='denied'}}" bindtap="onRestrictedTap">Follow boundary redirect</view>
+</view>
