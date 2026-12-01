@@ -189,3 +189,11 @@ exit_code=0
 
 (The two warnings are pip/deprecation notices from the freshly resolved
 dependency tree, unrelated to the tests.)
+
+Note: the clean-checkout run above was made at commit 17af01d5cf (the commit
+that introduced `requirements.txt`). Between 17af01d5cf and the delivery HEAD
+ff5757b507 only docs/evidence files changed (`git diff --name-status
+17af01d5cf..ff5757b507` lists README.md, solution_text.txt,
+verification_log.md, evidence/clean_checkout_repro.txt — no test, app or
+config file), so the suite at HEAD is byte-identical to the one that produced
+the output above.
