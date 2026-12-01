@@ -158,3 +158,34 @@ manifest.ok = true
 The three frames are genuine screenshots of the mini-program emulator, not
 browser renders. The interface stub (S3-MINI/S2-IAM) covers only the two
 dependency tickets, as the order permits.
+
+## 8. Clean-checkout reproduction with requirements.txt (2026-12-01)
+
+The delivery text's offline reproduction command is
+`pip install -r requirements.txt && python -m pytest -q`. `requirements.txt`
+pins the exact versions the 53-passed runs used:
+
+```
+pytest==9.2.0
+fastapi==0.165.0
+httpx==0.28.1
+pyyaml==6.0.3
+```
+
+This was verified from a **fresh clone of the public GitHub repository into an
+empty directory** at commit 17af01d5cf, into a **brand-new venv** (no
+pre-installed packages), running exactly the delivery-text command. Full raw
+output is committed as `evidence/clean_checkout_repro.txt`; key lines:
+
+```
+$ pip install -r requirements.txt
+Successfully installed ... fastapi-0.165.0 ... httpx-0.28.1 ... pytest-9.2.0
+  pyyaml-6.0.3 starlette-1.10.0 ...
+$ python -m pytest -q
+.....................................................                    [100%]
+53 passed, 2 warnings in 1.34s
+exit_code=0
+```
+
+(The two warnings are pip/deprecation notices from the freshly resolved
+dependency tree, unrelated to the tests.)

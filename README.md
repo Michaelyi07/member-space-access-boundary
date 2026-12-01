@@ -63,7 +63,9 @@ $ python tools/run_24.py     # 24 cells -> evidence/automator_24_raw.txt
 $ node tools/ac3_capture.js  # 3 screenshots -> evidence/mp_shots/
 ```
 
-Requirements: Python 3.11+ (pytest, fastapi, httpx, pyyaml), Node.js 18+ with
+Requirements: Python 3.11+ with the pinned offline-suite dependencies in
+`requirements.txt` (pytest, fastapi, httpx, pyyaml — see file for exact
+versions), Node.js 18+ with
 `miniprogram-automator`, WeChat DevTools with CLI/HTTP service port and an
 AppID the account can develop. All data/pages are fictional; the AppID in the
 project config is a test mini program owned by the delivery operator.
